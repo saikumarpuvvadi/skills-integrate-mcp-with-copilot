@@ -6,13 +6,14 @@ A super simple FastAPI application that allows students to view and sign up for 
 
 - View all available extracurricular activities
 - Sign up for activities
+- Persist activities and registrations in a relational SQLite database
 
 ## Getting Started
 
 1. Install the dependencies:
 
    ```
-   pip install fastapi uvicorn
+   pip install -r ../requirements.txt
    ```
 
 2. Run the application:
@@ -31,6 +32,7 @@ A super simple FastAPI application that allows students to view and sign up for 
 | ------ | ----------------------------------------------------------------- | ------------------------------------------------------------------- |
 | GET    | `/activities`                                                     | Get all activities with their details and current participant count |
 | POST   | `/activities/{activity_name}/signup?email=student@mergington.edu` | Sign up for an activity                                             |
+| DELETE | `/activities/{activity_name}/unregister?email=student@mergington.edu` | Unregister a student from an activity                            |
 
 ## Data Model
 
@@ -47,4 +49,16 @@ The application uses a simple data model with meaningful identifiers:
    - Name
    - Grade level
 
-All data is stored in memory, which means data will be reset when the server restarts.
+Data is now stored in a local SQLite database at `src/data/activities.sqlite`, so it survives server restarts.
+
+## Persistence and Seed Behavior
+
+- On startup, the app creates the database schema if it does not exist.
+- If the `activities` table is empty, the app seeds initial activities and registrations.
+- Existing data is not overwritten on restart.
+
+## Basic Migration and Seed Instructions
+
+1. Start the app once to create the schema automatically.
+2. Optional: remove `src/data/activities.sqlite` to reset to the original seed data.
+3. Start the app again; seed data is reloaded only when the database is empty.
